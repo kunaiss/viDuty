@@ -127,31 +127,28 @@ patrol car.
 
 1. Install reVISE into your game folder by following its README.
 2. Copy everything in this repo's `scripts` folder into the `scripts` folder
-   reVISE loads Luau scripts from, keeping `lib` as a subfolder:
+   reVISE loads Luau scripts from, keeping `lib\viduty` as it is:
 
    ```
    scripts\
-   ├── police_arrest.luau
-   ├── police_dispatch.luau
-   ├── police_duty.luau
-   ├── police_interact.luau
-   ├── police_talk.luau
-   ├── police_traffic.luau
+   ├── viduty.luau          the one script reVISE loads
    └── lib\
-       ├── viduty_booking.luau
-       ├── viduty_clips.luau
-       ├── viduty_hud.luau
-       ├── viduty_kit.luau
-       ├── viduty_patrol.luau
-       ├── viduty_people.luau
-       ├── viduty_resist.luau
-       └── viduty_util.luau
+       └── viduty\          the parts and modules it loads
+           ├── duty.luau
+           ├── talk.luau
+           ├── …
+           └── util.luau
    ```
 
 3. Start the game, load your save and press **F8**.
 
 To update, close the game and copy the new files over the old ones. reVISE
-reloads a changed script while the game runs, but not a changed `lib` module.
+reloads a script only when its own file changes, and most updates only change
+files in `lib\viduty`.
+
+Coming from the version with six `police_*.luau` scripts? Delete those and
+`lib\viduty_*.luau` first, or the mod runs twice. Its saved values (duty,
+career totals) don't carry over.
 
 ## Controls
 
@@ -170,28 +167,33 @@ keyboard and mouse.
 
 ## How it's built
 
-There are six scripts, one for each part of the job. They talk to each other
-through `vise.events`, and the shared code lives in `lib`.
+reVISE loads one script, `viduty.luau`. It loads six parts from
+`lib\viduty`, one for each part of the job, and gives each its own view of
+reVISE. Events go over the mod's own bus (`bus.luau`), so the parts hear each
+other directly and other scripts can still listen in. Each part's saved
+values sit under its name (`duty.on_duty`) in the one save file. If a part
+fails to load, the error is logged and the rest still load.
 
-| Script | What it does |
+| Part | What it does |
 |---|---|
-| `police_duty.luau` | Duty on and off, Order, the hint box, IDs and frisks |
-| `police_interact.luau` | The Interact and Let go prompts above people |
-| `police_talk.luau` | The talk list, the driver's options and tickets |
-| `police_arrest.luau` | Cuffs, escorting, seating suspects in the car and booking |
-| `police_dispatch.luau` | Dispatch calls and the shift report |
-| `police_traffic.luau` | Traffic stops, plus the uniform and patrol car |
+| `duty` | Duty on and off, Order, the hint box, IDs and frisks |
+| `interact` | The Interact and Let go prompts above people |
+| `talk` | The talk list, the driver's options and tickets |
+| `arrest` | Cuffs, escorting, seating suspects in the car and booking |
+| `dispatch` | Dispatch calls and the shift report |
+| `traffic` | Traffic stops, plus the uniform and patrol car |
 
 | Module | What it does |
 |---|---|
-| `viduty_booking` | Police stations and booking |
-| `viduty_clips` | Arrest animations |
-| `viduty_hud` | The status text and the hint box |
-| `viduty_kit` | The uniform |
-| `viduty_patrol` | The patrol car |
-| `viduty_people` | Who a person is: name, age, warrants, what they carry |
-| `viduty_resist` | Suspects who run or fight |
-| `viduty_util` | Small shared helpers |
+| `bus` | Events between the parts, passed on to other scripts |
+| `booking` | Police stations and booking |
+| `clips` | Arrest animations |
+| `hud` | The status text and the hint box |
+| `kit` | The uniform |
+| `patrol` | The patrol car |
+| `people` | Who a person is: name, age, warrants, what they carry |
+| `resist` | Suspects who run or fight |
+| `util` | Small shared helpers |
 
 ## Known issues
 
