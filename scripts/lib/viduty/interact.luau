@@ -24,7 +24,7 @@
 --        police.escort {person, on = false}  Let go pressed (police_arrest)
 --        police.ask_stopped          on load: who is stopped already?
 --
--- Natives: the interaction-prompt ones reVISE's prompt_helpers uses (all seen
+-- Natives: the interaction-prompt ones VISE's prompt_helpers uses (all seen
 -- live 2026-12-07; kind 0x86466347 on a person shows a world prompt above them
 -- and its presses work), VISE::_SET_INTERACTION_PROMPT_TEXT for the words, and
 -- ENTITY::GET_ENTITY_COORDS to see that a person is still there.

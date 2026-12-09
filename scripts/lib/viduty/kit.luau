@@ -10,11 +10,11 @@
 -- into your character's spare stored outfit SPARE, so a later shift with no
 -- officer near puts it on from there.
 --
--- Dressing a ped from a collection: VISE::_LOAD_OUTFIT_COLLECTION (reVISE)
+-- Dressing a ped from a collection: VISE::_LOAD_OUTFIT_COLLECTION (letilav0/VISE#73)
 -- loads its look, MISC::_GET_APPEARANCE_OF_OUTFIT_COLLECTION gives the request
 -- (12 bytes, carried as "h"), MISC::_HAS_OUTFIT_REQUEST_LOADED says when it
 -- has streamed in, INVENTORY::_APPLY_INVENTORY_ITEM_TO_PED puts it on. Without
--- that reVISE native there is no uniform (the census still runs).
+-- that native there is no uniform (the census still runs).
 -- Switching the character's outfit slots (_SET_ACTIVE_PERSCHAR_OUTFIT_HASH)
 -- changes no clothes (3 tries live, 2026-12-09); an older viDuty did that, and
 -- unswitch() puts such a switch back.

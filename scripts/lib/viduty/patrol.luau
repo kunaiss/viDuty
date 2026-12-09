@@ -7,7 +7,7 @@
 -- nearest road (PATH::GET_CLOSEST_VEHICLE_NODE_WITH_HEADING, facing the road's
 -- way; 8 m along it when you stand on it), or a few metres to your right,
 -- facing your way, when no road is within ROAD_M. It comes through
--- VISE::_CREATE_VEHICLE (reVISE): the model is streamed in first
+-- VISE::_CREATE_VEHICLE (letilav0/VISE#88): the model is streamed in first
 -- (STREAMING::REQUEST_MODEL, then HAS_MODEL_LOADED), the game's create queue
 -- takes the request, and the car appears a few ticks later. It is found by its
 -- model near the spot, among the cars that weren't there before, and given the
@@ -15,7 +15,7 @@
 -- 2026-12-09), the police one is its preset PRESET. Without that native there
 -- is no car; a probe (model 0, refused before anything happens) finds out
 -- before the road lookup, which writes a position through a buf argument and so
--- needs a VISE that passes buf 16-byte aligned (reVISE main has both).
+-- needs a VISE that passes buf 16-byte aligned (letilav0/VISE#86).
 -- Going on duty in a vehicle, or a reload while on duty, gives no car.
 -- The car belongs to no script: the game clears it away like any parked car
 -- once you're far from it.

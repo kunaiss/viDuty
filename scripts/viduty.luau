@@ -1,14 +1,14 @@
--- viDuty, a police mod for GTA VI on reVISE. This is the one script reVISE
+-- viDuty, a police mod for GTA VI on VISE. This is the one script VISE
 -- loads: it loads the mod's parts from lib\viduty\ (duty, arrest, talk,
 -- interact, dispatch, traffic), each with its own vise:
 --   events  the mod's bus (lib\viduty\bus.luau): the parts hear each other
 --           directly, and other scripts still hear them and can answer;
 --   storage keys saved under the part's name ("duty.on_duty"), so the parts
 --           share this script's save file without clashing;
--- the rest is reVISE's own vise. A part that fails while loading is logged and
+-- the rest is VISE's own vise. A part that fails while loading is logged and
 -- the others still load. Logged once loaded: the parts and the memory used
--- (a reVISE script gets 8 MiB), and once a minute while it is over 6 MiB.
--- reVISE only reloads a script when its own file changes: install.ps1 writes
+-- (a VISE script gets 8 MiB), and once a minute while it is over 6 MiB.
+-- VISE only reloads a script when its own file changes: install.ps1 writes
 -- a stamp of the parts below, so a changed part reloads the mod.
 -- build: dev
 

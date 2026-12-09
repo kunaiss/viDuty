@@ -10,7 +10,7 @@
 
 <p align="center">
   <img alt="GTA VI 1.0.2.1" src="https://img.shields.io/badge/GTA%20VI-1.0.2.1-EC3A9F?style=flat-square">
-  <img alt="Built for reVISE" src="https://img.shields.io/badge/built%20for-reVISE-2b3240?style=flat-square">
+  <img alt="Built for VISE" src="https://img.shields.io/badge/built%20for-VISE-2b3240?style=flat-square">
   <img alt="Luau" src="https://img.shields.io/badge/Luau-scripts-2b3240?style=flat-square">
   <img alt="Status: work in progress" src="https://img.shields.io/badge/status-work%20in%20progress-2b3240?style=flat-square">
 </p>
@@ -18,12 +18,54 @@
 ---
 
 viDuty is a police mod for GTA VI, written as Luau scripts for
-[reVISE](https://github.com/keiranross/reVISE). It doesn't draw anything over
+[VISE](https://github.com/letilav0/VISE). It doesn't draw anything over
 the game. The Order and Interact prompts, the talk list, the Dispatch box and
 the status lines are all the game's own interface.
 
 > [!NOTE]
 > viDuty is a work in progress and has no release yet.
+
+## Install
+
+You need GTA VI **1.0.2.1** on PC and **[VISE](https://github.com/letilav0/VISE)**.
+
+1. Build VISE from source from its `main` branch and install it into your
+   game folder by following its README. A release build works too, but
+   building from source gets you VISE's latest fixes.
+2. Copy everything in this repo's `scripts` folder into the `scripts` folder
+   VISE loads Luau scripts from, keeping `lib\viduty` as it is:
+
+   ```
+   scripts\
+   ├── viduty.luau          the one script VISE loads
+   └── lib\
+       └── viduty\          the parts and modules it loads
+           ├── duty.luau
+           ├── talk.luau
+           ├── …
+           └── util.luau
+   ```
+
+3. Start the game, load your save and press **F8**.
+
+> [!IMPORTANT]
+> The uniform and the patrol car use two natives that aren't in VISE yet:
+> `VISE::_LOAD_OUTFIT_COLLECTION`
+> ([letilav0/VISE#73](https://github.com/letilav0/VISE/pull/73)) and
+> `VISE::_CREATE_VEHICLE`
+> ([letilav0/VISE#88](https://github.com/letilav0/VISE/pull/88)). The patrol
+> car also needs natives to get buffers 16-byte aligned
+> ([letilav0/VISE#86](https://github.com/letilav0/VISE/pull/86)). Until
+> they're merged, everything else works, but you go on duty in your own
+> clothes and without a patrol car.
+
+To update, close the game and copy the new files over the old ones. VISE
+reloads a script only when its own file changes, and most updates only change
+files in `lib\viduty`.
+
+Coming from the version with six `police_*.luau` scripts? Delete those and
+`lib\viduty_*.luau` first, or the mod runs twice. Its saved values (duty,
+career totals) don't carry over.
 
 ## Features
 
@@ -113,43 +155,6 @@ A ticket doesn't end the stop. The driver stays in the car until you let them
 drive off. Some cars are stolen, and some of those won't stop for your siren
 at all, so you have to chase them.
 
-## Requirements
-
-- GTA VI **1.0.2.1** on PC
-- **[reVISE](https://github.com/keiranross/reVISE)**, built from its `main`
-  branch
-
-viDuty uses reVISE's outfit loading and vehicle creation natives, which VISE
-doesn't have yet. On VISE everything else works, but there's no uniform and no
-patrol car.
-
-## Install
-
-1. Install reVISE into your game folder by following its README.
-2. Copy everything in this repo's `scripts` folder into the `scripts` folder
-   reVISE loads Luau scripts from, keeping `lib\viduty` as it is:
-
-   ```
-   scripts\
-   ├── viduty.luau          the one script reVISE loads
-   └── lib\
-       └── viduty\          the parts and modules it loads
-           ├── duty.luau
-           ├── talk.luau
-           ├── …
-           └── util.luau
-   ```
-
-3. Start the game, load your save and press **F8**.
-
-To update, close the game and copy the new files over the old ones. reVISE
-reloads a script only when its own file changes, and most updates only change
-files in `lib\viduty`.
-
-Coming from the version with six `police_*.luau` scripts? Delete those and
-`lib\viduty_*.luau` first, or the mod runs twice. Its saved values (duty,
-career totals) don't carry over.
-
 ## Controls
 
 The prompts show the buttons for whichever you're using, controller or
@@ -167,9 +172,9 @@ keyboard and mouse.
 
 ## How it's built
 
-reVISE loads one script, `viduty.luau`. It loads six parts from
+VISE loads one script, `viduty.luau`. It loads six parts from
 `lib\viduty`, one for each part of the job, and gives each its own view of
-reVISE. Events go over the mod's own bus (`bus.luau`), so the parts hear each
+VISE. Events go over the mod's own bus (`bus.luau`), so the parts hear each
 other directly and other scripts can still listen in. Each part's saved
 values sit under its name (`duty.on_duty`) in the one save file. If a part
 fails to load, the error is logged and the rest still load.
@@ -205,5 +210,3 @@ fails to load, the error is logged and the rest still load.
 
 - [VISE](https://github.com/letilav0/VISE) by letilav0, the script extender
   viDuty runs on
-- [reVISE](https://github.com/keiranross/reVISE), the fork with the natives
-  viDuty needs

@@ -1,21 +1,21 @@
 -- viDuty: events inside the mod (require("viduty/bus"); Bus.new(vise.events,
--- log)). The parts share one reVISE script, and a script may hold at most 64
+-- log)). The parts share one VISE script, and a script may hold at most 64
 -- event subscriptions, while the parts listen about 70 times. So the parts'
--- listeners live here, and reVISE's bus gets one subscription per event name
+-- listeners live here, and VISE's bus gets one subscription per event name
 -- (the bridge), which brings in events from other scripts (the AFK driver).
--- An emit reaches the mod's listeners first, then goes out on reVISE's bus for
+-- An emit reaches the mod's listeners first, then goes out on VISE's bus for
 -- other scripts; the bridge skips that name while it goes out, so nobody in
 -- the mod hears it twice. Each part gets bus:part(name): { on, emit }, the
 -- vise.events calls the parts make.
 -- While the parts load (bus:loading(part) before each, bus:loaded() after
 -- the last), an event reaches the sender's own listeners at once and the
--- other parts' after every part has loaded, as reVISE does for a script that
+-- other parts' after every part has loaded, as VISE does for a script that
 -- is still loading: that way a part loaded later hears it too.
 local Bus = {}
 Bus.__index = Bus
 
-local MAX_DEPTH = 8 -- as reVISE's max_event_emit_depth
-local MAX_HELD = 32 -- as reVISE's max_init_queued_events
+local MAX_DEPTH = 8 -- as VISE's max_event_emit_depth
+local MAX_HELD = 32 -- as VISE's max_init_queued_events
 
 type Listener = { fn: (any) -> (), part: string }
 
@@ -25,7 +25,7 @@ function Bus.new(real: any, log: (string) -> ())
 	self.log = log
 	self.listeners = {} :: { [string]: { Listener } }
 	self.bridged = {} :: { [string]: boolean }
-	self.forwarding = {} :: { [string]: number } -- names going out on reVISE's bus right now
+	self.forwarding = {} :: { [string]: number } -- names going out on VISE's bus right now
 	self.depth = 0
 	self.loading_part = nil :: string? -- the part loading now; nil once all have
 	self.held = {} :: { { name: string, payload: any, from: string } }
@@ -49,7 +49,7 @@ function Bus.loaded(self: any)
 end
 
 -- Calls the mod's listeners for name; a listener that errors is logged and
--- the rest still run (as with reVISE, where each listener is its own call).
+-- the rest still run (as with VISE, where each listener is its own call).
 -- only: just that part's listeners; skip: every part's but that one's.
 function Bus.deliver(self: any, name: string, payload: any, skip: string?, only: string?): number
 	local list = self.listeners[name]
