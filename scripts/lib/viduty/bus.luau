@@ -7,10 +7,15 @@
 -- other scripts; the bridge skips that name while it goes out, so nobody in
 -- the mod hears it twice. Each part gets bus:part(name): { on, emit }, the
 -- vise.events calls the parts make.
+-- While the parts load (bus:loading(part) before each, bus:loaded() after
+-- the last), an event reaches the sender's own listeners at once and the
+-- other parts' after every part has loaded, as reVISE does for a script that
+-- is still loading: that way a part loaded later hears it too.
 local Bus = {}
 Bus.__index = Bus
 
 local MAX_DEPTH = 8 -- as reVISE's max_event_emit_depth
+local MAX_HELD = 32 -- as reVISE's max_init_queued_events
 
 type Listener = { fn: (any) -> (), part: string }
 
@@ -22,12 +27,31 @@ function Bus.new(real: any, log: (string) -> ())
 	self.bridged = {} :: { [string]: boolean }
 	self.forwarding = {} :: { [string]: number } -- names going out on reVISE's bus right now
 	self.depth = 0
+	self.loading_part = nil :: string? -- the part loading now; nil once all have
+	self.held = {} :: { { name: string, payload: any, from: string } }
+	self.held_full = false
 	return self
+end
+
+function Bus.loading(self: any, part: string)
+	self.loading_part = part
+end
+
+-- Every part has loaded: the events they sent while loading go to the other
+-- parts' listeners.
+function Bus.loaded(self: any)
+	self.loading_part = nil
+	local held = self.held
+	self.held = {}
+	for _, ev in held do
+		self:deliver(ev.name, ev.payload, ev.from)
+	end
 end
 
 -- Calls the mod's listeners for name; a listener that errors is logged and
 -- the rest still run (as with reVISE, where each listener is its own call).
-function Bus.deliver(self: any, name: string, payload: any): number
+-- only: just that part's listeners; skip: every part's but that one's.
+function Bus.deliver(self: any, name: string, payload: any, skip: string?, only: string?): number
 	local list = self.listeners[name]
 	if list == nil then
 		return 0
@@ -39,18 +63,32 @@ function Bus.deliver(self: any, name: string, payload: any): number
 	self.depth += 1
 	local n = 0
 	for _, l in table.clone(list) do
-		local ok, err = pcall(l.fn, payload)
-		if not ok then
-			self.log(string.format("viduty: bus: an %s listener in %s failed: %s", name, l.part, tostring(err)))
+		if l.part ~= skip and (only == nil or l.part == only) then
+			local ok, err = pcall(l.fn, payload)
+			if not ok then
+				self.log(string.format("viduty: bus: an %s listener in %s failed: %s", name, l.part, tostring(err)))
+			end
+			n += 1
 		end
-		n += 1
 	end
 	self.depth -= 1
 	return n
 end
 
-function Bus.emit(self: any, name: string, payload: any): number
-	local n = self:deliver(name, payload)
+function Bus.emit(self: any, name: string, payload: any, from: string?): number
+	local n
+	local loading = self.loading_part
+	if loading ~= nil then
+		n = self:deliver(name, payload, nil, from or loading)
+		if #self.held < MAX_HELD then
+			table.insert(self.held, { name = name, payload = payload, from = from or loading })
+		elseif not self.held_full then
+			self.held_full = true
+			self.log(string.format("viduty: bus: more than %d events while loading; the rest only reached their own part", MAX_HELD))
+		end
+	else
+		n = self:deliver(name, payload)
+	end
 	self.forwarding[name] = (self.forwarding[name] or 0) + 1
 	local ok, outside = pcall(self.real.emit, name, payload)
 	self.forwarding[name] -= 1
@@ -86,7 +124,7 @@ function Bus.part(self: any, part: string)
 			self:listen(part, name, fn)
 		end,
 		emit = function(name: string, payload: any): number
-			return self:emit(name, payload)
+			return self:emit(name, payload, part)
 		end,
 	}
 end
