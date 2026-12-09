@@ -3,7 +3,11 @@
 -- reads vehicles; on duty, holding its scan button (RB / R1) on a person runs
 -- their ID the way Ask for ID does, so the scan and a later Ask for ID show
 -- the same name, date of birth and warrant check (police_duty keeps them).
--- The answer comes up in the mod's hint box, titled WAiNK.
+-- The answer comes up in the mod's hint box, titled WAiNK: someone wanted
+-- shows their ID as Ask for ID gives it, anyone else a Doe name and their
+-- date of birth (people.scan_text, in police_duty). While the button is held
+-- on a person, a ring drawn on VISE's HUD overlay fills up the way WAiNK's
+-- own button ring does on a car (VISE can't fill the phone's own ring).
 --
 -- WAiNK being open is read from the buttons the game uses for it: holding
 -- D-pad Up opens it, B / Circle closes it. VISE can't read the phone's
@@ -37,12 +41,17 @@ local Util = require("viduty/util")
 
 return function(vise: any)
 local OPEN_HOLD_MS = 400 -- holding D-pad Up this long opens WAiNK
-local SCAN_HOLD_MS = 500 -- holding scan this long scans
+local SCAN_HOLD_MS = 1000 -- holding scan this long scans (the ring fills over it)
 local OPEN_FOR_MS = 120000 -- a WAiNK we didn't see close is taken as closed after this
 local SCAN_M = 25.0 -- how far away a person can be scanned
 local SCAN_RADIUS = 0.08 -- how far from the middle of the screen (0-1 units)
 local SCREEN_MIDDLE = 0.5
-local STEP_MS = 50 -- how often the buttons are read (vise.wait, as police_duty's loop)
+-- The ring: where its middle is and its size, as parts of the screen's
+-- width and height (RING_R of the height), drawn with RING_SEGMENTS lines.
+local RING_X, RING_Y, RING_R = 0.5, 0.5, 0.022
+local RING_SEGMENTS = 48
+local RING_THICKNESS = 0.004 -- of the height
+local DEFAULT_W, DEFAULT_H = 1920, 1080 -- when the game doesn't say
 
 local open_pad, open_key = "DPAD_UP", "UP"
 local scan_pad, scan_key = "RB", "Q"
@@ -55,6 +64,11 @@ local open_since = 0
 local open_held_ms = 0
 local scan_held_ms = 0
 local scanned_this_hold = false
+local hold_target: string? = nil -- the person the scan button went down on
+-- Read by the HUD callback (the render thread): how full the ring is, 0-1,
+-- or -1 when it's hidden; the screen size in pixels.
+local ring_fill = -1
+local screen_w, screen_h = DEFAULT_W, DEFAULT_H
 
 local function log(message: string)
 	vise.log("police_waink: " .. message)
@@ -86,8 +100,7 @@ local function input_down(pad: string, key: string): boolean
 	return ok_key and key_down == true
 end
 
--- Back pressed since the last step (its own edge: the steps are STEP_MS
--- apart, so VISE's per-tick just_pressed could be missed).
+-- Back pressed since the last step (its own edge, from the held state).
 local back_was_down = true -- a Back already held when the mod loads is not a press
 local function back_pressed(): boolean
 	local down = false
@@ -208,6 +221,8 @@ local function set_open(now: boolean, why: string)
 	open_since = 0
 	scan_held_ms = 0
 	scanned_this_hold = false
+	hold_target = nil
+	ring_fill = -1
 	local me = player_ped()
 	log(string.format("WAiNK %s (%s)%s", if now then "open" else "closed", why,
 		if me ~= nil then "; " .. phone_says(me) else ""))
@@ -228,7 +243,7 @@ if not vise.native.available() then
 	return
 end
 
--- One step every STEP_MS: the buttons, then a scan.
+-- One step a tick: the buttons, then a scan.
 local function step(dt: number)
 	-- Open and closed, from the buttons.
 	if input_down(open_pad, open_key) then
@@ -251,35 +266,97 @@ local function step(dt: number)
 	if not open or not on_duty then
 		scan_held_ms = 0
 		scanned_this_hold = false
+		hold_target = nil
+		ring_fill = -1
 		return
 	end
 
-	-- Scanning: once per hold.
+	-- Scanning: the person is picked when the button goes down, the ring
+	-- fills while it's held, and once full they're scanned if they're still
+	-- the one in the middle. Once per hold.
 	if input_down(scan_pad, scan_key) then
-		scan_held_ms += dt
-		if scan_held_ms >= SCAN_HOLD_MS and not scanned_this_hold then
-			scanned_this_hold = true
-			open_since = 0 -- still using it
+		if scan_held_ms == 0 then
 			local me = player_ped()
-			local person = if me ~= nil then target(me) else nil
-			if person ~= nil then
-				log("scanned a person")
-				vise.events.emit("police.scan_ask", { person = Util.to_hex(person) })
-			else
+			hold_target = if me ~= nil then target(me) else nil
+			if hold_target == nil then
 				log("scan: no one in the middle of the screen")
 			end
+		end
+		scan_held_ms += dt
+		local person = hold_target
+		if person ~= nil and not scanned_this_hold then
+			ring_fill = math.min(scan_held_ms / SCAN_HOLD_MS, 1)
+			if scan_held_ms >= SCAN_HOLD_MS then
+				scanned_this_hold = true
+				open_since = 0 -- still using it
+				local me = player_ped()
+				if me ~= nil and target(me) == person then
+					log("scanned a person")
+					vise.events.emit("police.scan_ask", { person = Util.to_hex(person) })
+				else
+					log("scan: they moved out of the middle")
+				end
+			end
+		else
+			ring_fill = -1
 		end
 	else
 		scan_held_ms = 0
 		scanned_this_hold = false
+		hold_target = nil
+		ring_fill = -1
 	end
 end
 
-vise.on_tick(function()
-	vise.events.emit("police.ask_stopped", {}) -- police_duty answers with police.duty
-	while true do
-		vise.wait(STEP_MS)
-		step(STEP_MS)
+-- The screen size, once: GRAPHICS::GET_ACTUAL_SCREEN_RESOLUTION writes two
+-- ints. Not in VISE's verified list; a failed or odd answer keeps 1920x1080.
+local function read_screen()
+	local bw, bh = buffer.create(4), buffer.create(4)
+	local ok = call("GRAPHICS::GET_ACTUAL_SCREEN_RESOLUTION", "buf,buf->", bw, bh)
+	local w, h = buffer.readi32(bw, 0), buffer.readi32(bh, 0)
+	if ok and w >= 640 and h >= 360 and w <= 16384 and h <= 16384 then
+		screen_w, screen_h = w, h
 	end
+	log(string.format("screen %dx%d for the scan ring", screen_w, screen_h))
+end
+
+-- The ring, every rendered frame while it's showing: a dim full circle, then
+-- the filled part clockwise from the top.
+local ui = vise.ui
+if ui ~= nil and ui.on_hud ~= nil then
+	ui.on_hud(function()
+		local fill = ring_fill
+		if fill < 0 then
+			return
+		end
+		local cx, cy = RING_X * screen_w, RING_Y * screen_h
+		local r = RING_R * screen_h
+		local thick = math.max(RING_THICKNESS * screen_h, 2)
+		local lit = math.floor(fill * RING_SEGMENTS + 0.5)
+		for i = 0, RING_SEGMENTS - 1 do
+			local a1 = (i / RING_SEGMENTS) * 2 * math.pi - math.pi / 2
+			local a2 = ((i + 1) / RING_SEGMENTS) * 2 * math.pi - math.pi / 2
+			local x1, y1 = cx + r * math.cos(a1), cy + r * math.sin(a1)
+			local x2, y2 = cx + r * math.cos(a2), cy + r * math.sin(a2)
+			if i < lit then
+				ui.draw_line(x1, y1, x2, y2, 1, 1, 1, 1, thick)
+			else
+				ui.draw_line(x1, y1, x2, y2, 1, 1, 1, 0.3, thick)
+			end
+		end
+	end)
+else
+	log("this VISE has no HUD overlay: scans work, without the ring")
+end
+
+local first = true
+vise.on_tick(function(dt_seconds: number?)
+	if first then
+		first = false
+		read_screen()
+		vise.events.emit("police.ask_stopped", {}) -- police_duty answers with police.duty
+	end
+	local dt = if type(dt_seconds) == "number" then dt_seconds * 1000 else 16
+	step(math.clamp(dt, 1, 250))
 end)
 end

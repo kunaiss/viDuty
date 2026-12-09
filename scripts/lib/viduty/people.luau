@@ -168,6 +168,21 @@ function People.new(call: Call, log: (string) -> ())
 		return names[person]
 	end
 
+	-- What a WAiNK scan shows (police_waink): someone wanted shows their ID as
+	-- Ask for ID gives it; anyone else shows only a Doe name (John for a man,
+	-- Jane otherwise) and their date of birth. The ID is still picked and kept,
+	-- so a later Ask for ID shows the same person.
+	function people.scan_text(person: string): string
+		local id = people.text(person, "id")
+		if string.find(id, "WANTED:", 1, true) then
+			return id
+		end
+		local w = people.who(person)
+		local born = string.match(id, "born (%d+/%d+/%d+)")
+		local doe = if w.male == true then "John Doe" else "Jane Doe"
+		return if born ~= nil then string.format("%s, born %s.", doe, born) else doe .. "."
+	end
+
 	-- The charges found so far, joined with "; ", and the days they add up to.
 	function people.charges(person: string): (string, number)
 		local list = found[person] or {}

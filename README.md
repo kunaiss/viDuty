@@ -108,10 +108,13 @@ an **Interact** prompt appears above them that opens the talk list.
 ### Scanning people with WAiNK
 
 On duty, the phone's WAiNK app scans people as well as cars. Hold D-pad Up to
-open WAiNK, aim at someone within 25 m and hold the scan button (RB / R1). Their
-name, date of birth and warrant check come up in a box titled WAiNK. It's the
-same ID that Ask for ID gives, so scanning someone first and asking later shows
-the same person, and a warrant found by a scan counts toward their charges.
+open WAiNK, aim at someone within 25 m and hold the scan button (RB / R1). A
+ring fills while you hold it, and then a box titled WAiNK comes up:
+
+- Someone with a warrant shows their name, date of birth and the warrant, the
+  same ID that Ask for ID gives. The warrant counts toward their charges.
+- Anyone else shows John Doe (men) or Jane Doe (women) and their date of birth.
+  Ask for ID still gives their real name, the same person every time.
 
 - Aim at the person's body, near the middle of the screen. A car under the
   crosshair is left to the game's own scan.
