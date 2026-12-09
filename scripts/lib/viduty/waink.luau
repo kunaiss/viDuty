@@ -4,8 +4,8 @@
 -- their ID the way Ask for ID does, so the scan and a later Ask for ID show
 -- the same name, date of birth and warrant check (police_duty keeps them).
 -- The answer comes up in the mod's hint box, titled WAiNK: someone wanted
--- shows their ID as Ask for ID gives it, anyone else a Doe name and their
--- date of birth (people.scan_text, in police_duty). While the button is held
+-- shows their ID as Ask for ID gives it, anyone else only a Doe name
+-- (people.scan_text, in police_duty). While the button is held
 -- on a person, a ring drawn on VISE's HUD overlay fills up the way WAiNK's
 -- own button ring does on a car (VISE can't fill the phone's own ring).
 --

@@ -113,7 +113,7 @@ ring fills while you hold it, and then a box titled WAiNK comes up:
 
 - Someone with a warrant shows their name, date of birth and the warrant, the
   same ID that Ask for ID gives. The warrant counts toward their charges.
-- Anyone else shows John Doe (men) or Jane Doe (women) and their date of birth.
+- Anyone else shows only John Doe (men) or Jane Doe (women).
   Ask for ID still gives their real name, the same person every time.
 
 - Aim at the person's body, near the middle of the screen. A car under the

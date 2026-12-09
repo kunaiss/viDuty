@@ -920,8 +920,7 @@ vise.events.on("police.id_ask", function(p: any)
 end)
 -- police_waink: a person scanned with the phone's WAiNK app, in the hint box
 -- once it and the talk list are free: someone wanted shows their ID as Ask
--- for ID gives it, anyone else a Doe name and their date of birth
--- (people.scan_text). Its own answer, not police.id: police_traffic takes
+-- for ID gives it, anyone else only a Doe name (people.scan_text). Its own answer, not police.id: police_traffic takes
 -- any police.id as its driver's.
 vise.events.on("police.scan_ask", function(p: any)
     if on_duty and type(p) == "table" and type(p.person) == "string" then
