@@ -15,6 +15,16 @@
 local Bus = require("viduty/bus")
 
 local PARTS = { "duty", "arrest", "talk", "interact", "dispatch", "traffic" }
+-- Literal module names, so tools can check the paths; each is required inside
+-- its part's pcall, so a part that doesn't compile stops only that part.
+local MODULES: { [string]: () -> any } = {
+	duty = function() return require("viduty/duty") end,
+	arrest = function() return require("viduty/arrest") end,
+	talk = function() return require("viduty/talk") end,
+	interact = function() return require("viduty/interact") end,
+	dispatch = function() return require("viduty/dispatch") end,
+	traffic = function() return require("viduty/traffic") end,
+}
 local MEMORY_WARN_KIB = 6 * 1024
 local MEMORY_CHECK_MS = 60000
 
@@ -50,8 +60,7 @@ for _, name in PARTS do
 	bus:loading(name)
 	local part_vise = setmetatable({ events = bus:part(name), storage = prefixed(name) }, { __index = vise })
 	local ok, err = pcall(function()
-		local start = require("viduty/" .. name)
-		start(part_vise)
+		MODULES[name]()(part_vise)
 	end)
 	if ok then
 		table.insert(loaded, name)
