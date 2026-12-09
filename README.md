@@ -13,6 +13,7 @@
   <img alt="Built for VISE" src="https://img.shields.io/badge/built%20for-VISE-2b3240?style=flat-square">
   <img alt="Luau" src="https://img.shields.io/badge/Luau-scripts-2b3240?style=flat-square">
   <img alt="Status: work in progress" src="https://img.shields.io/badge/status-work%20in%20progress-2b3240?style=flat-square">
+  <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-2b3240?style=flat-square">
 </p>
 
 ---
@@ -210,3 +211,10 @@ fails to load, the error is logged and the rest still load.
 
 - [VISE](https://github.com/letilav0/VISE) by letilav0, the script extender
   viDuty runs on
+
+## License
+
+Copyright (C) 2026 keiranross. viDuty is free software under the
+[GNU General Public License v3.0](LICENSE): you can use, change and share it,
+and anything you share that's built on it has to be under the GPL too, with
+its source.
