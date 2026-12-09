@@ -1,5 +1,5 @@
 -- viDuty: the game's status text (bottom right) and hint box, for one script
--- (require("viduty_hud"); Hud.new(call, log, vise)). Only police_duty shows the
+-- (require("viduty/hud"); Hud.new(call, log, vise)). Only police_duty shows the
 -- hint box: other scripts ask it to with the event police.notify.
 --
 -- Going on or off duty shows the game's hint box until you press its accept

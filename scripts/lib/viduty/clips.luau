@@ -1,5 +1,5 @@
 -- viDuty: playing clips (scripted anims) on people, for police_arrest
--- (require("viduty_clips"); Clips.new(call, log, anims)). Designs and native
+-- (require("viduty/clips"); Clips.new(call, log, anims)). Designs and native
 -- notes: docs\superpowers\specs\2026-12-08-arrest-anims-design.md and
 -- ...-anims-re.md (the params buffer). `anims` false: no clips at all.
 local Clips = {}

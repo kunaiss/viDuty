@@ -48,6 +48,7 @@
 -- (rows cut off) in the live test of 2026-12-08. The plain list is always
 -- in the middle.
 
+return function(vise: any)
 local ROWS = {
     { key = "id", words = "Ask for ID", label = vise.joaat("INTERACT_TALK") },
     { key = "frisk", words = "Frisk", label = vise.joaat("INTERACT_SIT") },
@@ -470,3 +471,4 @@ vise.on_tick(function()
         end
     end
 end)
+end

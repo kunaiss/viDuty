@@ -1,4 +1,4 @@
--- viDuty: who a stopped person is (require("viduty_people"); People.new(call,
+-- viDuty: who a stopped person is (require("viduty/people"); People.new(call,
 -- log)): sex, age group and affluence read from the game, and a made-up name,
 -- date of birth, warrant check and frisk find picked once per person and kept.
 local People = {}

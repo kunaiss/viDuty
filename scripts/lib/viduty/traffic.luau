@@ -24,10 +24,11 @@
 --        police.notify {title, body}          an answer in the hint box (police_duty)
 --        police.escaped {person}              a stolen car got away
 
-local Hud = require("viduty_hud")
-local Util = require("viduty_util")
-local Kit = require("viduty_kit")
-local Patrol = require("viduty_patrol")
+return function(vise: any)
+local Hud = require("viduty/hud")
+local Util = require("viduty/util")
+local Kit = require("viduty/kit")
+local Patrol = require("viduty/patrol")
 
 local POLL_MS = 500
 local AHEAD_M = 20.0 -- the scan's centre: this far ahead of your car
@@ -654,3 +655,4 @@ vise.on_tick(function()
 		vise.wait(POLL_MS)
 	end
 end)
+end

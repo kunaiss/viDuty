@@ -1,4 +1,4 @@
--- viDuty: small helpers the viDuty scripts share (require("viduty_util")).
+-- viDuty: small helpers the viDuty scripts share (require("viduty/util")).
 -- Handles travel between scripts as hex (vise.events can't carry the raw bytes
 -- safely), and sets of handles are kept in a script's storage the same way.
 local Util = {}

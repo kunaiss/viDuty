@@ -1,9 +1,9 @@
--- viDuty: booking, for police_arrest (require("viduty_booking");
+-- viDuty: booking, for police_arrest (require("viduty/booking");
 -- Booking.new(ctx)). With someone riding in the back, your waypoint goes to
 -- the nearest police station (unless you have one); stopping there hands them
 -- over: out, faded, moved to the state prison. (Blips and deletes need a game
 -- script.) Design: docs\superpowers\specs\2026-12-08-booking-design.md.
-local Util = require("viduty_util")
+local Util = require("viduty/util")
 
 local Booking = {}
 

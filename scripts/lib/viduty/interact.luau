@@ -35,6 +35,7 @@
 -- it comes back once you're off duty). It's global: no Rob on anyone. Traced:
 -- native lock and a list append only. docs\superpowers\specs\2026-12-08-interact-prompt-re.md
 
+return function(vise: any)
 local DEFINITION = 0x86466347 -- a plain press prompt
 local WORDS = "Interact"
 -- The Let go prompt: a kind with the same flags and 4 m range as DEFINITION,
@@ -322,3 +323,4 @@ vise.on_tick(function()
         end
     end
 end)
+end

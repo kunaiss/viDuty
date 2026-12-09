@@ -57,10 +57,11 @@
 -- F8 stands in for the mod's in-game menu for now. Story missions that give
 -- you a wanted level on purpose may not work on duty: go off duty for them.
 
-local Hud = require("viduty_hud")
-local People = require("viduty_people")
-local Util = require("viduty_util")
-local Resist = require("viduty_resist")
+return function(vise: any)
+local Hud = require("viduty/hud")
+local People = require("viduty/people")
+local Util = require("viduty/util")
+local Resist = require("viduty/resist")
 
 local KEY = "F8"
 local PLAYER_CONTROL = 0 -- PAD control index for the player's controls
@@ -1464,3 +1465,4 @@ vise.on_tick(function()
         end
     end
 end)
+end

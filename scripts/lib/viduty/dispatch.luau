@@ -35,8 +35,9 @@
 --        police.shift_report {text}          the answer to police.shift_end
 --        police.ask_stopped                  on load: duty state and who is stopped
 
-local People = require("viduty_people")
-local Util = require("viduty_util")
+return function(vise: any)
+local People = require("viduty/people")
+local Util = require("viduty/util")
 
 local TICKS_PER_S = 60
 local LOOK_EVERY = 30 -- ticks between looks at a call (half a second)
@@ -765,4 +766,5 @@ if vise.on_unload ~= nil then
 			pcall(vise.native.call, "VISE::_CLEAR_TEXT_LABEL", "u32->b", label)
 		end
 	end)
+end
 end

@@ -20,9 +20,10 @@
 -- is only given again once it has ended, and at most a few times in a row.
 
 -- Shared code: lib\viduty_util / _clips / _booking.luau (require).
-local Util = require("viduty_util")
-local Clips = require("viduty_clips")
-local Booking = require("viduty_booking")
+return function(vise: any)
+local Util = require("viduty/util")
+local Clips = require("viduty/clips")
+local Booking = require("viduty/booking")
 
 -- Task status: 0 waiting to start, 1 running, 2 seen running too; 7 ended.
 -- Only 3 and up count as ended here: giving a task again while it runs
@@ -1397,3 +1398,4 @@ vise.on_tick(function()
 		booking_kit.check_gone(ticks)
 	end
 end)
+end
