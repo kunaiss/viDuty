@@ -108,8 +108,9 @@ an **Interact** prompt appears above them that opens the talk list.
 ### Scanning people with WAiNK
 
 On duty, the phone's WAiNK app scans people as well as cars. Hold D-pad Up to
-open WAiNK, aim at someone within 25 m and hold the scan button (RB / R1). A
-ring fills while you hold it, and then a box titled WAiNK comes up:
+open WAiNK and aim at someone within 25 m: the WAiNK IT button lights up, as it
+does on a car. Hold the scan button (RB / R1). A ring fills while you hold it,
+and then a box titled WAiNK comes up:
 
 - Someone with a warrant shows their name, date of birth and the warrant, the
   same ID that Ask for ID gives. The warrant counts toward their charges.
@@ -118,6 +119,9 @@ ring fills while you hold it, and then a box titled WAiNK comes up:
 
 - Aim at the person's body, near the middle of the screen. A car under the
   crosshair is left to the game's own scan.
+- The lit button and the filling ring are drawn on VISE's HUD overlay, over
+  the game's own. If they're in the wrong place, set `HUD_SIZE` at the top of
+  `lib\viduty\waink.luau` to your screen size (for example `"2560x1440"`).
 - viDuty can't see the phone's screens, so it follows the buttons: holding
   D-pad Up opens WAiNK and B / Circle closes it. On a keyboard those are the
   Up arrow, Q to scan and Backspace to close.

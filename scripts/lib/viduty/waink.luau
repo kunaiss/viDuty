@@ -5,7 +5,10 @@
 -- the same name, date of birth and warrant check (police_duty keeps them).
 -- The answer comes up in the mod's hint box, titled WAiNK: someone wanted
 -- shows their ID as Ask for ID gives it, anyone else only a Doe name
--- (people.scan_text, in police_duty). While the button is held
+-- (people.scan_text, in police_duty). Aimed at a person, the WAiNK IT
+-- button and the brackets in the middle light up the way they do on a car
+-- (a picture of the lit text, waink_lit.png, and lines, drawn on VISE's HUD
+-- overlay over the game's own). While the button is held
 -- on a person, a ring drawn on VISE's HUD overlay fills up the way WAiNK's
 -- own button ring does on a car (VISE can't fill the phone's own ring).
 --
@@ -55,6 +58,19 @@ local RING_BOTTOM = 127 / 1440 -- middle, from the bottom
 local RING_R = 24.6 / 1440 -- middle of the grey band
 local RING_THICKNESS = 5.5 / 1440 -- the band's width
 local RING_SEGMENTS = 64
+-- The lit WAiNK IT text and RB pill: waink_lit.png, cut from a lit 2560x1440
+-- frame (182x52 px), drawn with its top left 230 px from the right edge and
+-- 152 px from the bottom. Path from VISE's scripts folder.
+local LIT_IMAGE = "lib/viduty/waink_lit.png"
+local LIT_W, LIT_H = 182 / 1440, 52 / 1440
+local LIT_RIGHT, LIT_BOTTOM = 230 / 1440, 152 / 1440
+-- The brackets in the middle, lit: 80x46 px round the middle of the screen,
+-- 17 px arms, 2 px lines, the lit grey (137 of 255 under WAiNK's dimming).
+local BRACKET_HALF_W, BRACKET_HALF_H = 40 / 1440, 23 / 1440
+local BRACKET_ARM = 17 / 1440
+local BRACKET_THICKNESS = 2 / 1440
+local LIT_GREY = 137 / 255
+local HOVER_EVERY_MS = 150 -- how often the person under the crosshair is looked for
 local DEFAULT_W, DEFAULT_H = 1920, 1080 -- when the game doesn't say
 -- VISE draws its overlay at the size of the game's window (its swap chain),
 -- which scripts can't read. GRAPHICS::GET_ACTUAL_SCREEN_RESOLUTION can give
@@ -75,9 +91,12 @@ local open_held_ms = 0
 local scan_held_ms = 0
 local scanned_this_hold = false
 local hold_target: string? = nil -- the person the scan button went down on
+local hover_left = 0 -- ms until the next look for a person under the crosshair
+local hovering = false -- a person is under the crosshair
 -- Read by the HUD callback (the render thread): how full the ring is, 0-1,
 -- or -1 when it's hidden; the screen size in pixels.
 local ring_fill = -1
+local lit = false -- the WAiNK IT button and the brackets are lit
 local screen_w, screen_h = DEFAULT_W, DEFAULT_H
 -- For the saved status (waink.ring): HUD frames seen, frames the ring was
 -- drawn on, and where its middle was last drawn.
@@ -237,6 +256,9 @@ local function set_open(now: boolean, why: string)
 	scanned_this_hold = false
 	hold_target = nil
 	ring_fill = -1
+	hovering = false
+	lit = false
+	hover_left = 0
 	local me = player_ped()
 	log(string.format("WAiNK %s (%s)%s", if now then "open" else "closed", why,
 		if me ~= nil then "; " .. phone_says(me) else ""))
@@ -282,7 +304,21 @@ local function step(dt: number)
 		scanned_this_hold = false
 		hold_target = nil
 		ring_fill = -1
+		hovering = false
+		lit = false
 		return
+	end
+
+	-- Lit while a person is under the crosshair, looked for every
+	-- HOVER_EVERY_MS (not while the scan button is held: then it's the person
+	-- the button went down on).
+	if scan_held_ms == 0 then
+		hover_left -= dt
+		if hover_left <= 0 then
+			hover_left = HOVER_EVERY_MS
+			local me = player_ped()
+			hovering = me ~= nil and target(me) ~= nil
+		end
 	end
 
 	-- Scanning: the person is picked when the button goes down, the ring
@@ -298,6 +334,7 @@ local function step(dt: number)
 		end
 		scan_held_ms += dt
 		local person = hold_target
+		hovering = person ~= nil
 		if person ~= nil and not scanned_this_hold then
 			ring_fill = math.min(scan_held_ms / SCAN_HOLD_MS, 1)
 			if scan_held_ms >= SCAN_HOLD_MS then
@@ -320,6 +357,7 @@ local function step(dt: number)
 		hold_target = nil
 		ring_fill = -1
 	end
+	lit = hovering
 end
 
 -- The screen size, once: GRAPHICS::GET_ACTUAL_SCREEN_RESOLUTION writes two
@@ -346,6 +384,23 @@ local ui = vise.ui
 if ui ~= nil and ui.on_hud ~= nil then
 	ui.on_hud(function()
 		hud_frames += 1
+		if lit then
+			local h = screen_h
+			if ui.draw_image ~= nil then
+				ui.draw_image(LIT_IMAGE, screen_w - LIT_RIGHT * h, h - LIT_BOTTOM * h, LIT_W * h, LIT_H * h, 1, 1, 1, 1)
+			end
+			local cx, cy = screen_w / 2, h / 2
+			local hw, hh, arm = BRACKET_HALF_W * h, BRACKET_HALF_H * h, BRACKET_ARM * h
+			local t = math.max(BRACKET_THICKNESS * h, 1.5)
+			local g = LIT_GREY
+			for _, sx in { -1, 1 } do
+				for _, sy in { -1, 1 } do
+					local x, y = cx + sx * hw, cy + sy * hh
+					ui.draw_line(x, y, x - sx * arm, y, g, g, g, 1, t)
+					ui.draw_line(x, y, x, y - sy * arm, g, g, g, 1, t)
+				end
+			end
+		end
 		local fill = ring_fill
 		if fill < 0 then
 			return
