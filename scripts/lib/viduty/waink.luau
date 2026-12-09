@@ -46,11 +46,15 @@ local OPEN_FOR_MS = 120000 -- a WAiNK we didn't see close is taken as closed aft
 local SCAN_M = 25.0 -- how far away a person can be scanned
 local SCAN_RADIUS = 0.08 -- how far from the middle of the screen (0-1 units)
 local SCREEN_MIDDLE = 0.5
--- The ring: where its middle is and its size, as parts of the screen's
--- width and height (RING_R of the height), drawn with RING_SEGMENTS lines.
-local RING_X, RING_Y, RING_R = 0.5, 0.5, 0.022
-local RING_SEGMENTS = 48
-local RING_THICKNESS = 0.004 -- of the height
+-- The ring sits on the grey ring round WAiNK IT's RB button, bottom right.
+-- Measured from a 2549x1425 screenshot: middle 65.5 px from the right edge
+-- and 122.5 px from the bottom, grey band 22-27 px out. Kept as parts of the
+-- screen's height, so it follows the corner at other sizes and shapes.
+local RING_RIGHT = 65.5 / 1425 -- middle, from the right edge
+local RING_BOTTOM = 122.5 / 1425 -- middle, from the bottom
+local RING_R = 24.6 / 1425 -- middle of the grey band
+local RING_THICKNESS = 5.5 / 1425 -- the band's width
+local RING_SEGMENTS = 64
 local DEFAULT_W, DEFAULT_H = 1920, 1080 -- when the game doesn't say
 
 local open_pad, open_key = "DPAD_UP", "UP"
@@ -320,8 +324,8 @@ local function read_screen()
 	log(string.format("screen %dx%d for the scan ring", screen_w, screen_h))
 end
 
--- The ring, every rendered frame while it's showing: a dim full circle, then
--- the filled part clockwise from the top.
+-- The ring, every rendered frame while it's showing: the filled part of the
+-- game's grey ring, white, clockwise from the top.
 local ui = vise.ui
 if ui ~= nil and ui.on_hud ~= nil then
 	ui.on_hud(function()
@@ -329,20 +333,16 @@ if ui ~= nil and ui.on_hud ~= nil then
 		if fill < 0 then
 			return
 		end
-		local cx, cy = RING_X * screen_w, RING_Y * screen_h
+		local cx, cy = screen_w - RING_RIGHT * screen_h, screen_h - RING_BOTTOM * screen_h
 		local r = RING_R * screen_h
 		local thick = math.max(RING_THICKNESS * screen_h, 2)
 		local lit = math.floor(fill * RING_SEGMENTS + 0.5)
-		for i = 0, RING_SEGMENTS - 1 do
+		for i = 0, lit - 1 do
 			local a1 = (i / RING_SEGMENTS) * 2 * math.pi - math.pi / 2
 			local a2 = ((i + 1) / RING_SEGMENTS) * 2 * math.pi - math.pi / 2
 			local x1, y1 = cx + r * math.cos(a1), cy + r * math.sin(a1)
 			local x2, y2 = cx + r * math.cos(a2), cy + r * math.sin(a2)
-			if i < lit then
-				ui.draw_line(x1, y1, x2, y2, 1, 1, 1, 1, thick)
-			else
-				ui.draw_line(x1, y1, x2, y2, 1, 1, 1, 0.3, thick)
-			end
+			ui.draw_line(x1, y1, x2, y2, 1, 1, 1, 1, thick)
 		end
 	end)
 else
