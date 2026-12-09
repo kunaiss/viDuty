@@ -56,6 +56,12 @@ local RING_R = 24.6 / 1425 -- middle of the grey band
 local RING_THICKNESS = 5.5 / 1425 -- the band's width
 local RING_SEGMENTS = 64
 local DEFAULT_W, DEFAULT_H = 1920, 1080 -- when the game doesn't say
+-- VISE draws its overlay at the size of the game's window (its swap chain),
+-- which scripts can't read. GRAPHICS::GET_ACTUAL_SCREEN_RESOLUTION can give
+-- the game's render size instead (3840x2160 on a 2560x1440 borderless
+-- screen, seen 2026-12-09), which puts the ring off screen. Set this to your
+-- screen's size ("2560x1440") when the ring doesn't show; nil asks the game.
+local HUD_SIZE: string? = nil
 
 local open_pad, open_key = "DPAD_UP", "UP"
 local scan_pad, scan_key = "RB", "Q"
@@ -73,6 +79,10 @@ local hold_target: string? = nil -- the person the scan button went down on
 -- or -1 when it's hidden; the screen size in pixels.
 local ring_fill = -1
 local screen_w, screen_h = DEFAULT_W, DEFAULT_H
+-- For the saved status (waink.ring): HUD frames seen, frames the ring was
+-- drawn on, and where its middle was last drawn.
+local hud_frames, ring_frames = 0, 0
+local ring_at = "none"
 
 local function log(message: string)
 	vise.log("police_waink: " .. message)
@@ -315,6 +325,12 @@ end
 -- The screen size, once: GRAPHICS::GET_ACTUAL_SCREEN_RESOLUTION writes two
 -- ints. Not in VISE's verified list; a failed or odd answer keeps 1920x1080.
 local function read_screen()
+	local sw, sh = string.match(HUD_SIZE or "", "^(%d+)x(%d+)$")
+	if sw ~= nil and sh ~= nil then
+		screen_w, screen_h = tonumber(sw) :: number, tonumber(sh) :: number
+		log(string.format("screen %dx%d for the scan ring (HUD_SIZE)", screen_w, screen_h))
+		return
+	end
 	local bw, bh = buffer.create(4), buffer.create(4)
 	local ok = call("GRAPHICS::GET_ACTUAL_SCREEN_RESOLUTION", "buf,buf->", bw, bh)
 	local w, h = buffer.readi32(bw, 0), buffer.readi32(bh, 0)
@@ -329,11 +345,14 @@ end
 local ui = vise.ui
 if ui ~= nil and ui.on_hud ~= nil then
 	ui.on_hud(function()
+		hud_frames += 1
 		local fill = ring_fill
 		if fill < 0 then
 			return
 		end
 		local cx, cy = screen_w - RING_RIGHT * screen_h, screen_h - RING_BOTTOM * screen_h
+		ring_frames += 1
+		ring_at = string.format("%.0f,%.0f r%.1f fill %.2f", cx, cy, RING_R * screen_h, fill)
 		local r = RING_R * screen_h
 		local thick = math.max(RING_THICKNESS * screen_h, 2)
 		local lit = math.floor(fill * RING_SEGMENTS + 0.5)
@@ -349,6 +368,25 @@ else
 	log("this VISE has no HUD overlay: scans work, without the ring")
 end
 
+-- The ring's status, saved every STATUS_MS so a run can be checked from the
+-- save file (scripts\.data\viduty.json, key waink.ring).
+local STATUS_MS = 2000
+local status_left = 0
+local last_status = ""
+local function save_status(dt: number)
+	status_left -= dt
+	if status_left > 0 then
+		return
+	end
+	status_left = STATUS_MS
+	local text = string.format("ui=%s screen=%dx%d hud_frames=%d ring_frames=%d last=%s",
+		tostring(ui ~= nil and ui.on_hud ~= nil), screen_w, screen_h, hud_frames, ring_frames, ring_at)
+	if text ~= last_status then
+		last_status = text
+		pcall(vise.storage.set, "ring", text)
+	end
+end
+
 local first = true
 vise.on_tick(function(dt_seconds: number?)
 	if first then
@@ -357,6 +395,8 @@ vise.on_tick(function(dt_seconds: number?)
 		vise.events.emit("police.ask_stopped", {}) -- police_duty answers with police.duty
 	end
 	local dt = if type(dt_seconds) == "number" then dt_seconds * 1000 else 16
-	step(math.clamp(dt, 1, 250))
+	dt = math.clamp(dt, 1, 250)
+	step(dt)
+	save_status(dt)
 end)
 end
