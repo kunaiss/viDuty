@@ -105,6 +105,20 @@ an **Interact** prompt appears above them that opens the talk list.
 | Arrest | They're handcuffed |
 | Give a ticket | Jaywalking $50, Littering $75, Disorderly conduct $150 or Trespassing $250 |
 
+### Scanning people with WAiNK
+
+On duty, the phone's WAiNK app scans people as well as cars. Hold D-pad Up to
+open WAiNK, aim at someone within 25 m and hold the scan button (RB / R1). Their
+name, date of birth and warrant check come up in a box titled WAiNK. It's the
+same ID that Ask for ID gives, so scanning someone first and asking later shows
+the same person, and a warrant found by a scan counts toward their charges.
+
+- Aim at the person's body, near the middle of the screen. A car under the
+  crosshair is left to the game's own scan.
+- viDuty can't see the phone's screens, so it follows the buttons: holding
+  D-pad Up opens WAiNK and B / Circle closes it. On a keyboard those are the
+  Up arrow, Q to scan and Backspace to close.
+
 ### Arrests and booking
 
 - **Arrest:** a cuffing animation plays, and the suspect stands still until you move them.
@@ -170,10 +184,11 @@ keyboard and mouse.
 | Close a hint box | Accept (A / Cross) |
 | Let go of someone you're escorting | Press **Let go** (A / Cross) |
 | Pull a car over | Turn on your siren behind it |
+| Scan someone's ID | Open WAiNK (hold D-pad Up), aim at them and hold **RB / R1** |
 
 ## How it's built
 
-VISE loads one script, `viduty.luau`. It loads six parts from
+VISE loads one script, `viduty.luau`. It loads seven parts from
 `lib\viduty`, one for each part of the job, and gives each its own view of
 VISE. Events go over the mod's own bus (`bus.luau`), so the parts hear each
 other directly and other scripts can still listen in. Each part's saved
@@ -188,6 +203,7 @@ fails to load, the error is logged and the rest still load.
 | `arrest` | Cuffs, escorting, seating suspects in the car and booking |
 | `dispatch` | Dispatch calls and the shift report |
 | `traffic` | Traffic stops, plus the uniform and patrol car |
+| `waink` | Scanning people's IDs with the phone's WAiNK app |
 
 | Module | What it does |
 |---|---|

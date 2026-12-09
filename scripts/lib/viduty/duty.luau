@@ -918,6 +918,18 @@ vise.events.on("police.id_ask", function(p: any)
         end
     end
 end)
+-- police_waink: a person scanned with the phone's WAiNK app. Their ID as
+-- Ask for ID gives it (picked once and kept, so the two always agree), in the
+-- hint box once it and the talk list are free. Its own answer, not
+-- police.id: police_traffic takes any police.id as its driver's.
+vise.events.on("police.scan_ask", function(p: any)
+    if on_duty and type(p) == "table" and type(p.person) == "string" then
+        local who = from_hex(p.person)
+        if vise.native.handle_valid(who) then
+            table.insert(dispatch_notices, { title = "WAiNK", body = talk_text(who, "id") })
+        end
+    end
+end)
 vise.events.on("police.charge", function(p: any)
     if type(p) == "table" and type(p.person) == "string" and type(p.what) == "string" then
         people.add_charge(from_hex(p.person), p.what)

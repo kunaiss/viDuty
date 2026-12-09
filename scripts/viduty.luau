@@ -1,6 +1,6 @@
 -- viDuty, a police mod for GTA VI on VISE. This is the one script VISE
 -- loads: it loads the mod's parts from lib\viduty\ (duty, arrest, talk,
--- interact, dispatch, traffic), each with its own vise:
+-- interact, dispatch, traffic, waink), each with its own vise:
 --   events  the mod's bus (lib\viduty\bus.luau): the parts hear each other
 --           directly, and other scripts still hear them and can answer;
 --   storage keys saved under the part's name ("duty.on_duty"), so the parts
@@ -14,7 +14,7 @@
 
 local Bus = require("viduty/bus")
 
-local PARTS = { "duty", "arrest", "talk", "interact", "dispatch", "traffic" }
+local PARTS = { "duty", "arrest", "talk", "interact", "dispatch", "traffic", "waink" }
 -- Literal module names, so tools can check the paths; each is required inside
 -- its part's pcall, so a part that doesn't compile stops only that part.
 local MODULES: { [string]: () -> any } = {
@@ -24,6 +24,7 @@ local MODULES: { [string]: () -> any } = {
 	interact = function() return require("viduty/interact") end,
 	dispatch = function() return require("viduty/dispatch") end,
 	traffic = function() return require("viduty/traffic") end,
+	waink = function() return require("viduty/waink") end,
 }
 local MEMORY_WARN_KIB = 6 * 1024
 local MEMORY_CHECK_MS = 60000
