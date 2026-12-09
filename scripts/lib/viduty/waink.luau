@@ -47,13 +47,13 @@ local SCAN_M = 25.0 -- how far away a person can be scanned
 local SCAN_RADIUS = 0.08 -- how far from the middle of the screen (0-1 units)
 local SCREEN_MIDDLE = 0.5
 -- The ring sits on the grey ring round WAiNK IT's RB button, bottom right.
--- Measured from a 2549x1425 screenshot: middle 65.5 px from the right edge
--- and 122.5 px from the bottom, grey band 22-27 px out. Kept as parts of the
+-- Measured on a full 2560x1440 frame: middle 72 px from the right edge and
+-- 127 px from the bottom, grey band 22-27 px out. Kept as parts of the
 -- screen's height, so it follows the corner at other sizes and shapes.
-local RING_RIGHT = 65.5 / 1425 -- middle, from the right edge
-local RING_BOTTOM = 122.5 / 1425 -- middle, from the bottom
-local RING_R = 24.6 / 1425 -- middle of the grey band
-local RING_THICKNESS = 5.5 / 1425 -- the band's width
+local RING_RIGHT = 72 / 1440 -- middle, from the right edge
+local RING_BOTTOM = 127 / 1440 -- middle, from the bottom
+local RING_R = 24.6 / 1440 -- middle of the grey band
+local RING_THICKNESS = 5.5 / 1440 -- the band's width
 local RING_SEGMENTS = 64
 local DEFAULT_W, DEFAULT_H = 1920, 1080 -- when the game doesn't say
 -- VISE draws its overlay at the size of the game's window (its swap chain),
